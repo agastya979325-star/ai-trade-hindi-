@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10243b">
+<title>AI TRADE हिंदी</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14263d;--muted:#65758b;--blue:#1769aa;--green:#13845b;--red:#c34b4b;--line:#e2e9f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:#10243b;color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header small{color:#c9d8e8}h1{font-size:25px;margin:5px 0}header p{margin:5px 0 0;color:#d8e4ef;font-size:13px}
+main{max-width:760px;margin:auto;padding:15px 14px 34px}.notice{background:#fff6df;border:1px solid #f0dfae;padding:11px 12px;border-radius:12px;font-size:12px;color:#6d571e;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #19334c08}
+.tile{min-height:100px}.tile b{display:block;margin:8px 0 3px}.muted{color:var(--muted);font-size:12px}
+h2{font-size:17px;margin:0 0 11px}label{display:block;font-size:13px;margin:9px 0 5px;color:#40536b}
+input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #ccd7e4;border-radius:10px;background:white;color:var(--ink)}
+button{border:0;border-radius:11px;padding:11px 13px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e9f1f8;color:#174c78}button.green{background:var(--green)}button.red{background:var(--red)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.metric{font-size:22px;font-weight:750}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e9f1f8;color:#174c78;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+#chart{width:100%;height:190px;background:#fbfdff;border:1px solid var(--line);border-radius:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+@media(min-width:600px){main{padding-top:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <small>ANDROID • शैक्षणिक पेपर ट्रेडिंग</small>
+  <h1>📈 AI TRADE हिंदी</h1>
+  <p>सीखें • अभ्यास करें • जोखिम समझें</p>
+</header>
+<main>
+  <div class="notice"><b>डेमो मोड:</b> यह शुरुआती अभ्यास ऐप है। इसमें दिखने वाली कीमतें काल्पनिक हैं—ये लाइव Angel One डेटा या निवेश सलाह नहीं हैं।</div>
+  <div class="grid">
+    <div class="card tile"><span>📊</span><b>चार्ट अभ्यास</b><div class="muted">कैंडल और ट्रेंड देखें</div></div>
+    <div class="card tile"><span>🧠</span><b>विश्लेषण सीखें</b><div class="muted">सपोर्ट, रेजिस्टेंस, RSI</div></div>
+    <div class="card tile"><span>📝</span><b>पेपर ट्रेडिंग</b><div class="muted">काल्पनिक लेन-देन</div></div>
+    <div class="card tile"><span>🎙️</span><b>हिंदी सहायक</b><div class="muted">कैमरा और आवाज़ से अभ्यास</div></div>
+  </div>
+
+  <section class="card">
+    <h2>डेमो मार्केट चार्ट</h2>
+    <div class="muted" style="margin-bottom:8px">DEMO-ABC • काल्पनिक कीमत</div>
+    <canvas id="chart" aria-label="काल्पनिक कैंडलस्टिक चार्ट"></canvas>
+    <div style="display:flex;justify-content:space-between;margin-top:9px">
+      <span class="muted">डेमो कीमत</span><strong id="price">₹100.00</strong>
+    </div>
+    <button class="secondary" style="width:100%;margin-top:10px" onclick="newChart()">नया अभ्यास चार्ट</button>
+  </section>
+
+
+  <section class="card">
+    <h2>📷 लाइव कैमरा और 🎙️ हिंदी आवाज़</h2>
+    <p class="muted">कैमरा केवल आपके डिवाइस पर लाइव प्रीव्यू दिखाता है। यह वीडियो कहीं अपलोड या रिकॉर्ड नहीं होता।</p>
+    <video id="cameraPreview" autoplay playsinline muted style="display:none;width:100%;max-height:260px;background:#101820;border-radius:12px"></video>
+    <div class="actions">
+      <button class="secondary" id="cameraBtn" onclick="toggleCamera()">कैमरा चालू करें</button>
+      <button class="secondary" id="micBtn" onclick="startListening()">बोलकर पूछें</button>
+    </div>
+    <p class="muted" id="deviceStatus" aria-live="polite">कैमरा और माइक्रोफोन शुरू करने के लिए बटन दबाएँ।</p>
+    <label for="voiceQuestion">आपका सवाल</label>
+    <input id="voiceQuestion" type="text" placeholder="उदाहरण: कैंडलस्टिक क्या है?">
+    <button class="green" style="width:100%;margin-top:10px" onclick="answerQuestion()">सवाल का जवाब सुनें</button>
+    <p id="voiceAnswer" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>पेपर ट्रेडिंग अभ्यास</h2>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div><div class="muted">काल्पनिक बैलेंस</div><div class="metric" id="balance">₹10,000</div></div>
+      <div><div class="muted">खुली पोज़िशन</div><div class="metric" id="position">0</div></div>
+    </div>
+    <label for="qty">यूनिट की संख्या</label><input id="qty" type="number" min="1" max="100" value="1">
+    <div class="actions">
+      <button class="green" onclick="trade('BUY')">पेपर BUY</button>
+      <button class="red" onclick="trade('SELL')">पेपर SELL</button>
+    </div>
+    <p class="muted" id="message" aria-live="polite">यह केवल सिम्युलेशन है। BUY/SELL बटन कोई असली ऑर्डर नहीं भेजते।</p>
+  </section>
+
+  <section class="card">
+    <h2>अभ्यास का रिकॉर्ड</h2>
+    <div style="overflow-x:auto">
+      <table><thead><tr><th>समय</th><th>क्रिया</th><th>यूनिट</th><th>डेमो कीमत</th></tr></thead><tbody id="history"><tr><td colspan="4" class="muted">अभी कोई अभ्यास नहीं हुआ।</td></tr></tbody></table>
+    </div>
+    <button class="secondary" style="width:100%;margin-top:12px" onclick="resetApp()">डेमो रीसेट करें</button>
+  </section>
+  <footer>AI TRADE हिंदी • संस्करण 0.1 • शैक्षणिक उपयोग בלבד</footer>
+</main>
+<script>
+let price=100, balance=10000, units=0, records=[];
+
+let cameraStream = null;
+let recognition = null;
+
+async function toggleCamera(){
+  const video = document.getElementById('cameraPreview');
+  const btn = document.getElementById('cameraBtn');
+  const status = document.getElementById('deviceStatus');
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream = null;
+    video.srcObject = null;
+    video.style.display = 'none';
+    btn.textContent = 'कैमरा चालू करें';
+    status.textContent = 'कैमरा बंद है।';
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    status.textContent = 'इस पेज में कैमरा उपलब्ध नहीं है। इसे HTTPS वेबसाइट पर खोलें (file:// से कैमरा सामान्यतः नहीं चलता)।';
+    return;
+  }
+  try{
+    cameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    video.srcObject = cameraStream;
+    video.style.display = 'block';
+    await video.play();
+    btn.textContent = 'कैमरा बंद करें';
+    status.textContent = 'कैमरा चालू है। वीडियो केवल इसी पेज पर दिख रहा है।';
+  }catch(err){
+    status.textContent = 'कैमरा शुरू नहीं हुआ: ' + cameraError(err) + ' Chrome में इस वेबसाइट की Camera permission Allow करें।';
+  }
+}
+function cameraError(err){
+  if(err && err.name==='NotAllowedError') return 'अनुमति नहीं मिली';
+  if(err && err.name==='NotFoundError') return 'कैमरा नहीं मिला';
+  if(err && err.name==='NotReadableError') return 'कैमरा किसी दूसरे ऐप में इस्तेमाल हो रहा है';
+  return 'तकनीकी समस्या';
+}
+function startListening(){
+  const status = document.getElementById('deviceStatus');
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    status.textContent = 'इस Chrome/डिवाइस में Speech Recognition उपलब्ध नहीं है। सवाल नीचे टाइप कर सकते हैं।';
+    return;
+  }
+  try{
+    recognition = new SpeechRecognition();
+    recognition.lang = 'hi-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = ()=>{status.textContent='सुन रहा हूँ… अब हिंदी में अपना सवाल बोलें।';};
+    recognition.onresult = (event)=>{
+      document.getElementById('voiceQuestion').value = event.results[0][0].transcript;
+      status.textContent='आपकी आवाज़ टेक्स्ट में बदल गई। अब जवाब सुनें दबाएँ।';
+    };
+    recognition.onerror = (event)=>{
+      status.textContent='माइक्रोफोन समस्या: ' + (event.error || 'अनुमति या नेटवर्क जाँचें') + '। आप सवाल टाइप भी कर सकते हैं।';
+    };
+    recognition.onend = ()=>{};
+    recognition.start();
+  }catch(err){
+    status.textContent='माइक्रोफोन शुरू नहीं हुआ। Chrome permission जाँचें और दोबारा कोशिश करें।';
+  }
+}
+function answerQuestion(){
+  const q = document.getElementById('voiceQuestion').value.trim().toLowerCase();
+  const out = document.getElementById('voiceAnswer');
+  let answer = 'यह डेमो अभी सीमित शैक्षणिक जवाब देता है। इस सवाल का विस्तृत AI विश्लेषण जोड़ने के लिए अगले संस्करण में सुरक्षित AI सेवा कनेक्शन चाहिए।';
+  if(!q){out.textContent='पहले सवाल बोलें या टाइप करें।';return;}
+  if(q.includes('कैंडल') || q.includes('candlestick')){
+    answer='कैंडलस्टिक एक निश्चित समय में कीमत का खुलना, बंद होना, सबसे ऊँचा और सबसे नीचा स्तर दिखाती है। हरी कैंडल में आमतौर पर क्लोज़ ओपन से ऊपर और लाल कैंडल में नीचे होता है।';
+  }else if(q.includes('सपोर्ट') || q.includes('support')){
+    answer='सपोर्ट वह मूल्य क्षेत्र है जहाँ पहले गिरावट रुकने या खरीदारी बढ़ने के संकेत मिले हों। यह गारंटी नहीं है कि कीमत वहाँ से ज़रूर ऊपर जाएगी।';
+  }else if(q.includes('रेजिस्टेंस') || q.includes('resistance')){
+    answer='रेजिस्टेंस वह मूल्य क्षेत्र है जहाँ पहले बढ़त रुकने या बिकवाली बढ़ने के संकेत मिले हों। यह निश्चित सीमा नहीं, बल्कि संभावित क्षेत्र होता है।';
+  }else if(q.includes('जोखिम') || q.includes('risk')){
+    answer='ट्रेडिंग में नुकसान का जोखिम रहता है। शुरुआत में पेपर ट्रेडिंग करें, एक ट्रेड में छोटी जोखिम सीमा रखें और उधार या जरूरी खर्च का पैसा इस्तेमाल न करें।';
+  }
+  out.textContent=answer;
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(answer);
+    utterance.lang='hi-IN';
+    window.speechSynthesis.speak(utterance);
+  }
+}
+window.addEventListener('pagehide',()=>{
+  if(cameraStream) cameraStream.getTracks().forEach(track=>track.stop());
+});
+
+const canvas=document.getElementById('chart'), ctx=canvas.getContext('2d');
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle='#e8eef5';ctx.lineWidth=1;
+ for(let i=1;i<5;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ let vals=[],v=100;for(let i=0;i<22;i++){let o=v;v+=((Math.random()-.48)*3);vals.push([o,v])}
+ let min=Math.min(...vals.flat())-2,max=Math.max(...vals.flat())+2;
+ vals.forEach((a,i)=>{let x=12+i*(w-24)/22+3, y1=h-12-(a[0]-min)/(max-min)*(h-24),y2=h-12-(a[1]-min)/(max-min)*(h-24);
+ let up=a[1]>=a[0],c=up?'#13845b':'#c34b4b';ctx.strokeStyle=c;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+3,y1-5);ctx.lineTo(x+3,y2+5);ctx.stroke();ctx.fillRect(x,y1,7,Math.max(3,y2-y1));});
+}
+function update(){document.getElementById('price').textContent='₹'+price.toFixed(2);document.getElementById('balance').textContent='₹'+balance.toFixed(2);document.getElementById('position').textContent=units;}
+function newChart(){price=95+Math.random()*12;draw();update();document.getElementById('message').textContent='नया काल्पनिक चार्ट तैयार है। इसे केवल अभ्यास के लिए उपयोग करें।'}
+function trade(side){
+ let q=Math.floor(Number(document.getElementById('qty').value));
+ if(!q||q<1||q>100){document.getElementById('message').textContent='कृपया 1 से 100 के बीच यूनिट डालें।';return}
+ if(side==='BUY'){let cost=q*price;if(cost>balance){document.getElementById('message').textContent='डेमो बैलेंस पर्याप्त नहीं है।';return}balance-=cost;units+=q}
+ else{if(q>units){document.getElementById('message').textContent='इतनी यूनिट उपलब्ध नहीं हैं। पहले पेपर BUY का अभ्यास करें।';return}balance+=q*price;units-=q}
+ records.unshift({time:new Date().toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'}),side,q,p:price});
+ document.getElementById('history').innerHTML=records.map(r=>`<tr><td>${r.time}</td><td>${r.side}</td><td>${r.q}</td><td>₹${r.p.toFixed(2)}</td></tr>`).join('');
+ update();document.getElementById('message').textContent='पेपर '+side+' दर्ज हुआ। कोई वास्तविक ऑर्डर नहीं भेजा गया।';
+}
+function resetApp(){price=100;balance=10000;units=0;records=[];document.getElementById('history').innerHTML='<tr><td colspan="4" class="muted">अभी कोई अभ्यास नहीं हुआ।</td></tr>';update();draw();document.getElementById('message').textContent='डेमो रीसेट हो गया।'}
+window.addEventListener('resize',draw);draw();update();
+</script>
+</body>
+</html>
